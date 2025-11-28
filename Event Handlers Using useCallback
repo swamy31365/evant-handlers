@@ -1,0 +1,57 @@
+import React, { useState, useCallback } from "react";
+
+// Child component
+// Wrapped in React.memo so it only re-renders when props actually change.
+const BookEventButton = React.memo(function BookEventButton({ eventName, onBook }) {
+  console.log(`Render <BookEventButton /> for: ${eventName}`);
+  return (
+    <button onClick={onBook} style={{ marginRight: "8px" }}>
+      Book {eventName}
+    </button>
+  );
+});
+
+export default function EventBooking() {
+  const [unrelatedCount, setUnrelatedCount] = useState(0);
+
+  // Handlers are memoized with useCallback.
+  // They will keep the same reference between renders
+  // (as long as the dependency array doesn't change).
+  const handleBookConcert = useCallback(() => {
+    console.log("Booking Concert...");
+  }, []);
+
+  const handleBookConference = useCallback(() => {
+    console.log("Booking Conference...");
+  }, []);
+
+  const handleBookWorkshop = useCallback(() => {
+    console.log("Booking Workshop...");
+  }, []);
+
+  // This state change will re-render the parent,
+  // but children won't re-render unnecessarily
+  // because onBook references are memoized AND child is React.memo.
+  const handleIncreaseUnrelated = () => {
+    setUnrelatedCount((c) => c + 1);
+  };
+
+  console.log("Render <EventBooking />");
+
+  return (
+    <div style={{ padding: "16px" }}>
+      <h2>Event Booking Portal</h2>
+
+      <p>Unrelated counter: {unrelatedCount}</p>
+      <button onClick={handleIncreaseUnrelated}>
+        Increment unrelated counter
+      </button>
+
+      <hr />
+
+      <BookEventButton eventName="Concert" onBook={handleBookConcert} />
+      <BookEventButton eventName="Conference" onBook={handleConference} />
+      <BookEventButton eventName="Workshop" onBook={handleBookWorkshop} />
+    </div>
+  );
+}
